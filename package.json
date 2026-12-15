@@ -1,0 +1,91 @@
+{
+  "name": "@ssojet/browser",
+  "version": "0.0.0",
+  "description": "SSOJet for plain JavaScript web apps: add enterprise SSO login to any page, with a bundler or a script tag.",
+  "keywords": [
+    "browser",
+    "vanilla-js",
+    "sso",
+    "saml",
+    "oidc",
+    "openid-connect",
+    "authentication",
+    "enterprise-sso",
+    "ssojet"
+  ],
+  "homepage": "https://github.com/ssojet/ssojet-browser#readme",
+  "bugs": {
+    "url": "https://github.com/ssojet/ssojet-browser/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ssojet/ssojet-browser.git"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "SSOJet",
+    "url": "https://ssojet.com"
+  },
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/index.global.js",
+  "jsdelivr": "./dist/index.global.js",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.24.0",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:browser": "vitest run --config vitest.browser.config.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "check": "biome check .",
+    "check:package": "publint && attw --pack . --profile node16",
+    "check:cjs": "node -e \"const m=require('./dist/index.cjs');if(typeof m.createSSOJet!=='function'||typeof m.bindDom!=='function'||typeof m.SSOJetBrowserError!=='function')process.exit(1)\"",
+    "check:size": "node scripts/check-size.mjs",
+    "check:no-server": "node scripts/check-no-server.mjs"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@biomejs/biome": "2.6.10",
+    "@hono/node-server": "^1.19.19",
+    "@ssojet/hono": "0.2.0",
+    "@types/node": "^22.0.0",
+    "hono": "^4.13.27",
+    "jose": "^6.3.1",
+    "jsdom": "^26.1.0",
+    "playwright": "1.66.0",
+    "publint": "0.3.25",
+    "tsup": "^8.5.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}
