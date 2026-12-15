@@ -167,8 +167,8 @@ export function createSSOJet(options: SSOJetOptions = {}): SSOJetClient {
   function loginUrl(opts: LoginOptions = {}): string {
     return buildUrl(base, '/auth/login', {
       ...opts.params,
-      connection_id: opts.connectionId,
-      login_hint: opts.loginHint,
+      ...(opts.connectionId === undefined ? {} : { connection_id: opts.connectionId }),
+      ...(opts.loginHint === undefined ? {} : { login_hint: opts.loginHint }),
       returnTo: safeReturnTo(opts.returnTo, currentPath()),
     })
   }
