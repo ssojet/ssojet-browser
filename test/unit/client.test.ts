@@ -336,6 +336,16 @@ describe('login and loginUrl', () => {
     },
   )
 
+  it('keeps connection_id and login_hint from params when the options are not set', () => {
+    const c = make()
+    const url = new URL(
+      c.loginUrl({ params: { connection_id: 'p_conn', login_hint: 'p@acme.com' } }),
+      'https://app.example.com',
+    )
+    expect(url.searchParams.get('connection_id')).toBe('p_conn')
+    expect(url.searchParams.get('login_hint')).toBe('p@acme.com')
+  })
+
   it('does not let params override returnTo', () => {
     const c = make()
     expect(c.loginUrl({ returnTo: '/a', params: { returnTo: 'https://evil.example' } })).toBe(
