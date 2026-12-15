@@ -9,7 +9,9 @@ const EXPORTS = ['SSOJetBrowserError', 'bindDom', 'createSSOJet']
 describe('built files', () => {
   it('ESM imports in Node (SSR) with no window', async () => {
     expect(typeof window).toBe('undefined')
-    const mod = await import('../../dist/index.js')
+    // A variable path keeps typecheck independent of the build (CI typechecks first).
+    const built = '../../dist/index.js'
+    const mod: typeof import('../../src/index') = await import(/* @vite-ignore */ built)
     expect(Object.keys(mod).sort()).toEqual(EXPORTS)
     expect(mod.createSSOJet().loginUrl()).toBe('/auth/login?returnTo=%2F')
   })
