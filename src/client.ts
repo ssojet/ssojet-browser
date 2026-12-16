@@ -16,6 +16,7 @@ import {
   checkLogoutMethod,
   currentPath,
   normalizeBaseUrl,
+  pickLogoutMethod,
   postLogout,
   safeReturnTo,
 } from './url.js'
@@ -254,7 +255,7 @@ export function createSSOJet(options: SSOJetOptions = {}): SSOJetClient {
       // State is left as it is: the navigation ends the session and leaves the
       // page. Clearing the user here first would make a page guard see
       // "signed out" and start a login that overrides this logout.
-      if (checkLogoutMethod(opts?.method ?? logoutMethod) === 'get') {
+      if (pickLogoutMethod(opts?.method, logoutMethod) === 'get') {
         navigate(logoutUrl(opts))
       } else if (!postLogout(base, safeReturnTo(opts?.returnTo, '/'))) {
         throw new SSOJetBrowserError('invalid_config', 'A "post" logout() needs a browser')

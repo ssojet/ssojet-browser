@@ -1,6 +1,6 @@
 import { SSOJetBrowserError } from './errors.js'
 import type { LoginOptions, LogoutOptions, SSOJetClient, SSOJetState } from './types.js'
-import type { LogoutMethod } from './url.js'
+import { isLogoutMethod } from './url.js'
 
 export interface BindDomOptions {
   /** Where to look for `data-ssojet-*` elements. Defaults to `document`. */
@@ -103,9 +103,10 @@ function loginOptions(el: Element): LoginOptions {
 
 function logoutOptions(el: Element): LogoutOptions {
   const returnTo = attr(el, 'data-ssojet-return-to')
-  const method = attr(el, 'data-ssojet-logout-method') as LogoutMethod | undefined
+  // Any other value is ignored, as earlier releases ignored the attribute.
+  const method = attr(el, 'data-ssojet-logout-method')
   return {
     ...(returnTo !== undefined ? { returnTo } : {}),
-    ...(method !== undefined ? { method } : {}),
+    ...(isLogoutMethod(method) ? { method } : {}),
   }
 }
