@@ -250,6 +250,10 @@ ssojet.logout({ returnTo: '/bye' })     // POST
 ssojet.logout({ method: 'get' })        // this call only: GET
 ```
 
+A per-call `method` (or `data-ssojet-logout-method`) other than `'get'` or `'post'` is ignored, as in earlier
+releases, and the `logoutMethod` option applies. Only an invalid `logoutMethod`
+option throws `invalid_config`.
+
 Use `'post'` once your backend adapter accepts `POST /auth/logout`
 (`@ssojet/express`, `@ssojet/fastify`, `@ssojet/hono`, `@ssojet/nestjs` or
 `@ssojet/nextjs`; see its changelog). Against an older adapter a POST fails,
