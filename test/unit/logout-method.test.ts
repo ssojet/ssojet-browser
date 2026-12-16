@@ -127,6 +127,11 @@ describe('per-call method', () => {
     expect(onRedirect).not.toHaveBeenCalled()
   })
 
+  it("an unknown per-call method on a 'post' client posts", () => {
+    make({ logoutMethod: 'post' }).logout({ method: 'GET' as never })
+    expect(submit).toHaveBeenCalledTimes(1)
+  })
+
   it("logout({ method: 'get' }) overrides a 'post' client", () => {
     const onRedirect = vi.fn()
     make({ onRedirect, logoutMethod: 'post' }).logout({ method: 'get' })
@@ -141,17 +146,39 @@ describe('per-call method', () => {
   })
 })
 
-describe('invalid methods fail loudly', () => {
+describe('an invalid logoutMethod option fails loudly', () => {
   it('in the options', () => {
     expect(() => make({ logoutMethod: 'POST' as never })).toThrow(SSOJetBrowserError)
   })
+})
 
-  it('per call, without navigating', () => {
+describe('backward compatibility: unknown per-call methods are ignored, as before', () => {
+  it('logout({ method }) with another value falls back to the configured method', () => {
     const onRedirect = vi.fn()
-    expect(() => make({ onRedirect }).logout({ method: 'delete' as never })).toThrow(
-      /logoutMethod must be/,
+    const c = make({ onRedirect })
+    for (const method of ['POST', 'delete', '', null, 1]) {
+      c.logout({ method: method as never, returnTo: '/bye' })
+    }
+    expect(onRedirect.mock.calls).toEqual(Array(5).fill(['/auth/logout?returnTo=%2Fbye']))
+    expect(submit).not.toHaveBeenCalled()
+  })
+
+  it('an unknown data-ssojet-logout-method is ignored', async () => {
+    document.body.textContent = ''
+    const btn = document.createElement('button')
+    btn.setAttribute('data-ssojet-logout', '')
+    btn.setAttribute('data-ssojet-logout-method', 'POST')
+    document.body.append(btn)
+    const onRedirect = vi.fn()
+    const unbind = bindDom(
+      make({
+        onRedirect,
+        fetch: async () => new Response('{"isAuthenticated":false,"user":null}'),
+      }),
     )
-    expect(onRedirect).not.toHaveBeenCalled()
+    btn.click()
+    unbind()
+    expect(onRedirect).toHaveBeenCalledWith('/auth/logout?returnTo=%2F')
     expect(submit).not.toHaveBeenCalled()
   })
 })
