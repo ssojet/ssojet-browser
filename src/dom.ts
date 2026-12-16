@@ -1,5 +1,6 @@
 import { SSOJetBrowserError } from './errors.js'
 import type { LoginOptions, LogoutOptions, SSOJetClient, SSOJetState } from './types.js'
+import type { LogoutMethod } from './url.js'
 
 export interface BindDomOptions {
   /** Where to look for `data-ssojet-*` elements. Defaults to `document`. */
@@ -17,8 +18,9 @@ const USER_FIELDS = new Set(['sub', 'email', 'name'])
  * - `data-ssojet-user="name"` (or `email`, `sub`): filled with that field of
  *   the user, as text only. Never parsed as HTML.
  * - `data-ssojet-login` / `data-ssojet-logout`: a click starts login / logout.
- *   Optional `data-ssojet-return-to`, and for login `data-ssojet-connection-id`
- *   and `data-ssojet-login-hint`.
+ *   Optional `data-ssojet-return-to`, for login `data-ssojet-connection-id`
+ *   and `data-ssojet-login-hint`, and for logout `data-ssojet-logout-method`
+ *   (`get` or `post`, overriding the client's `logoutMethod`).
  *
  * Clicks are delegated from `root`, so elements added later work too.
  * Returns a function that undoes the binding.
@@ -101,5 +103,9 @@ function loginOptions(el: Element): LoginOptions {
 
 function logoutOptions(el: Element): LogoutOptions {
   const returnTo = attr(el, 'data-ssojet-return-to')
-  return returnTo !== undefined ? { returnTo } : {}
+  const method = attr(el, 'data-ssojet-logout-method') as LogoutMethod | undefined
+  return {
+    ...(returnTo !== undefined ? { returnTo } : {}),
+    ...(method !== undefined ? { method } : {}),
+  }
 }

@@ -11,7 +11,14 @@ import type {
   SSOJetOptions,
   SSOJetState,
 } from './types.js'
-import { buildUrl, currentPath, normalizeBaseUrl, safeReturnTo } from './url.js'
+import {
+  buildUrl,
+  checkLogoutMethod,
+  currentPath,
+  normalizeBaseUrl,
+  postLogout,
+  safeReturnTo,
+} from './url.js'
 
 /** sessionStorage key: when requireAuth() last sent the browser to login. */
 export const AUTO_LOGIN_KEY = 'ssojet:auto-login-at'
@@ -36,6 +43,7 @@ export function createSSOJet(options: SSOJetOptions = {}): SSOJetClient {
   // the window somewhere unexpected.
   const base = normalizeBaseUrl(options.baseUrl)
   const refetchOnWindowFocus = options.refetchOnWindowFocus ?? true
+  const logoutMethod = checkLogoutMethod(options.logoutMethod ?? 'get')
 
   let state: SSOJetState = Object.freeze({
     isLoading: true,
@@ -246,7 +254,11 @@ export function createSSOJet(options: SSOJetOptions = {}): SSOJetClient {
       // State is left as it is: the navigation ends the session and leaves the
       // page. Clearing the user here first would make a page guard see
       // "signed out" and start a login that overrides this logout.
-      navigate(logoutUrl(opts))
+      if (checkLogoutMethod(opts?.method ?? logoutMethod) === 'get') {
+        navigate(logoutUrl(opts))
+      } else if (!postLogout(base, safeReturnTo(opts?.returnTo, '/'))) {
+        throw new SSOJetBrowserError('invalid_config', 'A "post" logout() needs a browser')
+      }
     },
     loginUrl,
     logoutUrl,
