@@ -148,7 +148,8 @@ const ssojet = createSSOJet({ baseUrl: 'https://api.example.com' })
 |---|---|---|
 | `baseUrl` | `""` | Where the backend lives: `""` for the same origin, a path prefix (`/api`), or an absolute `http(s)` URL. Anything else (`javascript:`, `//host`) is refused. |
 | `refetchOnWindowFocus` | `true` | Re-check the session when the tab regains focus (at most every 5 s). |
-| `onRedirect` | `window.location.assign` | How to send the browser to login and logout. |
+| `onRedirect` | `window.location.assign` | How to send the browser to login and logout. Not used by a `'post'` logout. |
+| `logoutMethod` | `'get'` | `'post'` to log out with a form POST. See [Logging out with POST](#logging-out-with-post). |
 | `fetch` | global `fetch` | The `fetch` used for `/auth/session`. |
 
 Creating a client does nothing by itself: no request, no listener, so it is
@@ -171,8 +172,8 @@ tokens expire.
 | `refresh()` | Checks the session again and resolves to `state` |
 | `subscribe(listener)` | Calls `listener(state)` on every change. Returns an unsubscribe function. |
 | `login(options?)` | Navigates to `/auth/login`. Options: `returnTo`, `connectionId`, `loginHint`, `params` |
-| `logout(options?)` | Navigates to `/auth/logout`. Options: `returnTo` |
-| `loginUrl(options?)`, `logoutUrl(options?)` | The URLs `login()` and `logout()` navigate to, e.g. for an `<a href>` |
+| `logout(options?)` | Navigates to `/auth/logout`, or POSTs to it with `logoutMethod: 'post'`. Options: `returnTo`, `method` (`'get'` or `'post'`, for this call) |
+| `loginUrl(options?)`, `logoutUrl(options?)` | The URLs `login()` and a `'get'` `logout()` navigate to, e.g. for an `<a href>` |
 | `requireAuth(options?)` | Protects a page; see below |
 | `destroy()` | Removes listeners and timers and aborts a pending check |
 
@@ -185,7 +186,8 @@ request at a time.
 current value. It is called only when something changed. An error thrown by a
 listener does not stop the others.
 
-`login` and `logout` navigate the browser; they do not fetch. `returnTo` must
+`login` and `logout` navigate the browser (a `'post'` logout by submitting a
+form); they do not fetch. `returnTo` must
 be a same-origin path such as `/dashboard`; anything else becomes the current
 page (login) or `/` (logout), so it cannot be used for an open redirect.
 
@@ -221,7 +223,7 @@ Opt-in wiring of plain HTML. Nothing is touched until you call it.
 | `data-ssojet-signed-out` | Shown only once the user is known to be signed out |
 | `data-ssojet-user="name"` | Filled with the user's `name`, `email` or `sub`, as text |
 | `data-ssojet-login` | A click starts login. Optional `data-ssojet-return-to`, `data-ssojet-connection-id`, `data-ssojet-login-hint` |
-| `data-ssojet-logout` | A click logs out. Optional `data-ssojet-return-to` |
+| `data-ssojet-logout` | A click logs out. Optional `data-ssojet-return-to`, `data-ssojet-logout-method` (`get` or `post`) |
 
 Elements are shown and hidden with the `hidden` attribute. Put `hidden` on the
 signed-in and signed-out elements in your HTML so nothing flashes before the
@@ -231,6 +233,43 @@ elements added later work too.
 
 `options.root` limits it to one element (default `document`). It returns a
 function that undoes the binding.
+
+### Logging out with POST
+
+By default `logout()` navigates to `GET /auth/logout`, as in every earlier
+release. Any page on another site can do the same with a link or an image,
+and so log your users out. With `logoutMethod: 'post'`, `logout()` submits a
+hidden form to `POST /auth/logout` instead. A form POST is a top-level
+navigation, so the browser still follows the backend's redirect, and it sends
+the `Origin` and `Sec-Fetch-Site` headers the backend uses to refuse
+cross-site requests. `returnTo` is sent as a form field and checked the same way.
+
+```js
+const ssojet = createSSOJet({ logoutMethod: 'post' })
+ssojet.logout({ returnTo: '/bye' })     // POST
+ssojet.logout({ method: 'get' })        // this call only: GET
+```
+
+A per-call `method` (or `data-ssojet-logout-method`) other than `'get'` or `'post'` is ignored, as in earlier
+releases, and the `logoutMethod` option applies. Only an invalid `logoutMethod`
+option throws `invalid_config`.
+
+Use `'post'` once your backend adapter accepts `POST /auth/logout`
+(`@ssojet/express`, `@ssojet/fastify`, `@ssojet/hono`, `@ssojet/nestjs` or
+`@ssojet/nextjs`; see its changelog). Against an older adapter a POST fails,
+so upgrade the backend first. `'get'` stays the default for now; **the next
+major version makes `'post'` the default.**
+
+A `'post'` logout needs a document: it throws `invalid_config` during
+server-side rendering, and does not call `onRedirect`. To log out without
+JavaScript, use a plain form:
+
+```html
+<form method="post" action="/auth/logout">
+  <input type="hidden" name="returnTo" value="/bye" />
+  <button type="submit">Log out</button>
+</form>
+```
 
 ## Sign a user in through one customer's identity provider
 

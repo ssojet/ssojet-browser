@@ -1,4 +1,5 @@
 import type { SSOJetBrowserError } from './errors.js'
+import type { LogoutMethod } from './url.js'
 
 /** The signed-in user, as returned by `GET /auth/session`. */
 export interface SSOJetUser {
@@ -45,8 +46,16 @@ export interface SSOJetOptions {
   /**
    * How to send the browser to login/logout. Defaults to
    * `window.location.assign`. Override for tests or a custom navigation.
+   * Not used by a `'post'` logout, which submits a form instead.
    */
   onRedirect?: (url: string) => void
+  /**
+   * How `logout()` reaches `/auth/logout`. Default `'get'`, which works with
+   * every backend adapter. `'post'` is safe against cross-site logout and
+   * needs a backend adapter that accepts `POST /auth/logout`. The default
+   * becomes `'post'` in the next major version.
+   */
+  logoutMethod?: LogoutMethod
   /** The `fetch` to use. Defaults to the global `fetch`. */
   fetch?: typeof fetch
 }
@@ -67,6 +76,8 @@ export interface LoginOptions {
 export interface LogoutOptions {
   /** Same-origin path to land on after logout. Defaults to `/`. */
   returnTo?: string
+  /** Overrides the client's `logoutMethod` for this call. Ignored by `logoutUrl()`. */
+  method?: LogoutMethod
 }
 
 /** Options for `requireAuth()`. */

@@ -35,6 +35,20 @@ export interface BackendOptions {
   sessionRoute?: boolean
   /** Serve this HTML at `/` and `/protected`, and the IIFE bundle at `/ssojet.js`. */
   page?: string
+  /**
+   * Serve `POST /probe/auth/logout`: report what arrived, then answer 303 to
+   * `returnTo` as a POST-capable adapter does.
+   */
+  onProbeLogout?: (request: ProbeLogout) => void
+}
+
+/** What reached `POST /probe/auth/logout`. */
+export interface ProbeLogout {
+  body: string
+  contentType: string | undefined
+  origin: string | undefined
+  secFetchSite: string | undefined
+  secFetchMode: string | undefined
 }
 
 export interface Backend {
@@ -60,6 +74,20 @@ export function buildApp(options: Omit<BackendOptions, 'port'> & { origin: strin
       c.header('Pragma', 'no-cache')
       c.header('Vary', 'Cookie')
       return c.json(sessionBody(c.var.ssojet.session))
+    })
+  }
+  const onProbeLogout = options.onProbeLogout
+  if (onProbeLogout) {
+    app.post('/probe/auth/logout', async (c) => {
+      const body = await c.req.text()
+      onProbeLogout({
+        body,
+        contentType: c.req.header('content-type'),
+        origin: c.req.header('origin'),
+        secFetchSite: c.req.header('sec-fetch-site'),
+        secFetchMode: c.req.header('sec-fetch-mode'),
+      })
+      return c.redirect(new URLSearchParams(body).get('returnTo') ?? '/', 303)
     })
   }
   if (options.page) {

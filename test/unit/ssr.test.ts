@@ -62,6 +62,16 @@ describe('outside a browser (SSR, Node)', () => {
     }
   })
 
+  it("a 'post' logout refuses without a document, and does not navigate instead", async () => {
+    const { createSSOJet, SSOJetBrowserError } = await import('../../src/index.js')
+    const onRedirect = vi.fn()
+    const c = createSSOJet({ onRedirect, logoutMethod: 'post' })
+    expect(c.logoutUrl()).toBe('/auth/logout?returnTo=%2F')
+    expect(() => c.logout()).toThrow(SSOJetBrowserError)
+    expect(() => createSSOJet({ onRedirect }).logout({ method: 'post' })).toThrow(/needs a browser/)
+    expect(onRedirect).not.toHaveBeenCalled()
+  })
+
   it('navigates through onRedirect', async () => {
     const { createSSOJet } = await import('../../src/index.js')
     const onRedirect = vi.fn()
