@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/ssojet/ssojet-browser/compare/browser-v0.1.1...browser-v0.2.0) (2026-12-17)
+
+
+### Features
+
+* opt-in POST logout with logoutMethod ([#4](https://github.com/ssojet/ssojet-browser/issues/4)) ([9156fae](https://github.com/ssojet/ssojet-browser/commit/9156fae3c9ac00edaf3a6b2df2fcbee3b14735e2))
+
 ## [0.1.1](https://github.com/ssojet/ssojet-browser/compare/browser-v0.1.0...browser-v0.1.1) (2026-12-15)
 
 

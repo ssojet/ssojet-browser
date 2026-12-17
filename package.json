@@ -1,6 +1,6 @@
 {
   "name": "@ssojet/browser",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "SSOJet for plain JavaScript web apps: add enterprise SSO login to any page, with a bundler or a script tag.",
   "keywords": [
     "browser",
